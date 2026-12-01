@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alco-Radar</title>
+<meta name="description" content="Porovnání cen Bombay Sapphire a Tanqueray London Dry 0,7 l v českých obchodních řetězcích, včetně ukázky týdenního měření.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Onest:wght@400;500;600;700&display=swap">
+<style>
+/* Same visual language as Nápojový radar: ambient field, liquid-glass surfaces, ink pills. */
+:root {
+  --bg: #e9edf2;
+  --blob-1: #a9c8ff; --blob-2: #ffcfb0; --blob-3: #b9ecd9; --blob-4: #d9d2ff;
+  --fg: #11151c; --fg-2: #3c4452; --muted: #6a7282;
+  --line: rgba(17,21,28,.10);
+  --glass: rgba(255,255,255,.60); --glass-strong: rgba(255,255,255,.82);
+  --glass-edge: rgba(255,255,255,.85); --glass-shade: rgba(17,21,28,.08);
+  --sheen: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,0) 42%);
+  --ink: #11151c; --ink-fg: #f6f8fb; --chip: rgba(17,21,28,.06);
+  --surface: #ffffff;
+  /* series (validated: CVD ΔE 26.6, normal ΔE 35.2; orange < 3:1 → direct labels + table) */
+  --bombay: #257de0; --tanq: #f47230;
+  /* status — always with icon + label */
+  --ok: #187348; --ok-bg: rgba(24,115,72,.11);
+  --ind: #7a5a00; --ind-bg: rgba(242,166,0,.16);
+  --none: #4d5563; --none-bg: rgba(17,21,28,.06);
+  --miss: #a3302b; --miss-bg: rgba(179,38,30,.09);
+  --sale: #b8325a; --sale-bg: rgba(184,50,90,.10);
+  --up: #a4551a; --down: #187348;
+  --warn-bg: #fff1c7; --warn-fg: #6b4a00; --warn-edge: rgba(107,74,0,.18);
+  /* diverging index scale: blue = Bombay cheaper, red = Bombay pricier, gray = parity */
+  --d-mid: #eceef1;
+  --d-b1: #cce3fd; --d-b2: #84b9f3; --d-b3: #2370cd;
+  --d-r1: #fbd3d0; --d-r2: #f19893; --d-r3: #c93334;
+  --d-fg-deep: #ffffff;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Onest", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --r-lg: 22px; --r-md: 14px; --r-sm: 10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c0f14;
+    --blob-1: #183766; --blob-2: #5a2c14; --blob-3: #0f4a3a; --blob-4: #2c2462;
+    --fg: #eef1f6; --fg-2: #c3c9d4; --muted: #8e97a6;
+    --line: rgba(238,241,246,.10);
+    --glass: rgba(26,31,40,.58); --glass-strong: rgba(30,36,46,.86);
+    --glass-edge: rgba(255,255,255,.14); --glass-shade: rgba(0,0,0,.35);
+    --sheen: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 40%);
+    --ink: #eef1f6; --ink-fg: #0c0f14; --chip: rgba(238,241,246,.08);
+    --surface: #191919;
+    --bombay: #338ced; --tanq: #e76624;
+    --ok: #6fd3a0; --ok-bg: rgba(111,211,160,.12);
+    --ind: #ffd36b; --ind-bg: rgba(255,211,107,.12);
+    --none: #b7bfcc; --none-bg: rgba(238,241,246,.08);
+    --miss: #ff8a80; --miss-bg: rgba(255,138,128,.12);
+    --sale: #ff8fb0; --sale-bg: rgba(255,143,176,.12);
+    --up: #f0a868; --down: #6fd3a0;
+    --warn-bg: #3d3110; --warn-fg: #ffd982; --warn-edge: rgba(255,217,130,.18);
+    --d-mid: #383838;
+    --d-b1: #0f4a96; --d-b2: #1b64be; --d-b3: #519ced;
+    --d-r1: #6b2324; --d-r2: #a8393a; --d-r3: #eb6263;
+    --d-fg-deep: #0c0f14;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c0f14;
+  --blob-1: #183766; --blob-2: #5a2c14; --blob-3: #0f4a3a; --blob-4: #2c2462;
+  --fg: #eef1f6; --fg-2: #c3c9d4; --muted: #8e97a6;
+  --line: rgba(238,241,246,.10);
+  --glass: rgba(26,31,40,.58); --glass-strong: rgba(30,36,46,.86);
+  --glass-edge: rgba(255,255,255,.14); --glass-shade: rgba(0,0,0,.35);
+  --sheen: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 40%);
+  --ink: #eef1f6; --ink-fg: #0c0f14; --chip: rgba(238,241,246,.08);
+  --surface: #191919;
+  --bombay: #338ced; --tanq: #e76624;
+  --ok: #6fd3a0; --ok-bg: rgba(111,211,160,.12);
+  --ind: #ffd36b; --ind-bg: rgba(255,211,107,.12);
+  --none: #b7bfcc; --none-bg: rgba(238,241,246,.08);
+  --miss: #ff8a80; --miss-bg: rgba(255,138,128,.12);
+  --sale: #ff8fb0; --sale-bg: rgba(255,143,176,.12);
+  --up: #f0a868; --down: #6fd3a0;
+  --warn-bg: #3d3110; --warn-fg: #ffd982; --warn-edge: rgba(255,217,130,.18);
+  --d-mid: #383838;
+  --d-b1: #0f4a96; --d-b2: #1b64be; --d-b3: #519ced;
+  --d-r1: #6b2324; --d-r2: #a8393a; --d-r3: #eb6263;
+  --d-fg-deep: #0c0f14;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg);
+  font: 15px/1.5 var(--font-body); -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums; overflow-x: hidden;
+}
+a { color: inherit; text-decoration-color: var(--line); text-underline-offset: 3px; }
+a:hover { text-decoration-color: currentColor; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--bombay); outline-offset: 2px; border-radius: 8px; }
+
+.ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.ambient i { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(80px); opacity: .5; }
+.ambient i:nth-child(1) { background: var(--blob-1); top: -18vmax; left: -10vmax; }
+.ambient i:nth-child(2) { background: var(--blob-2); top: -10vmax; right: -16vmax; opacity: .4; }
+.ambient i:nth-child(3) { background: var(--blob-3); bottom: -22vmax; left: 20vmax; }
+.ambient i:nth-child(4) { background: var(--blob-4); bottom: -20vmax; right: -8vmax; opacity: .4; }
+
+.wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 14px 16px 72px; }
+
+.glass {
+  position: relative; background: var(--glass);
+  backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid var(--glass-edge); border-radius: var(--r-lg);
+  box-shadow: 0 1px 0 var(--glass-edge) inset, 0 18px 40px -22px var(--glass-shade), 0 2px 8px -4px var(--glass-shade);
+}
+.glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: var(--sheen); }
+.glass > * { position: relative; }
+
+/* Command bar */
+.bar {
+  position: sticky; top: 10px; z-index: 30;
+  display: flex; align-items: center; gap: 8px; padding: 7px; border-radius: 999px;
+}
+.brand { display: flex; align-items: center; gap: 9px; padding-inline: 10px 4px; font: 700 17px/1 var(--font-display); letter-spacing: -.01em; white-space: nowrap; }
+.brand svg { width: 24px; height: 24px; flex: none; }
+.modes { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--chip); margin-left: auto; min-width: 0; }
+.mode {
+  appearance: none; border: 0; background: transparent; color: var(--fg-2);
+  font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 7px; transition: background .2s, color .2s;
+}
+.mode:hover { color: var(--fg); }
+.mode[aria-selected="true"] { background: var(--ink); color: var(--ink-fg); }
+.mode .short { display: none; }
+.demo-tag { font: 700 10px/1 var(--font-body); letter-spacing: .08em; padding: 4px 6px; border-radius: 6px; background: var(--warn-bg); color: var(--warn-fg); }
+.icon-btn {
+  appearance: none; border: 0; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--chip); cursor: pointer; flex: none;
+}
+.icon-btn:hover { background: var(--line); }
+.icon-btn svg { width: 18px; height: 18px; }
+
+/* Hero */
+.hero { padding: 34px 6px 18px; display: grid; gap: 14px; }
+.eyebrow { font: 600 12.5px/1.3 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.eyebrow .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: -1px; }
+h1 { font: 750 clamp(30px, 5vw, 50px)/1.02 var(--font-display); letter-spacing: -.025em; margin: 0; max-width: 20ch; }
+h2 { font: 700 22px/1.15 var(--font-display); letter-spacing: -.015em; margin: 0; }
+h3 { font: 700 17px/1.2 var(--font-display); margin: 0; }
+.lead { font-size: 17px; color: var(--fg-2); max-width: 64ch; margin: 0; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.btn {
+  appearance: none; border: 1px solid var(--line); background: var(--glass-strong); color: var(--fg);
+  font: 600 14px/1 var(--font-body); padding: 12px 16px; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+}
+.btn:hover { border-color: var(--fg-2); }
+.btn.primary { background: var(--ink); color: var(--ink-fg); border-color: transparent; }
+.btn.primary:hover { opacity: .9; }
+.btn svg { width: 16px; height: 16px; }
+
+/* KPI tiles */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 8px 0 22px; }
+.kpi { padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+.kpi .k { font-size: 13px; color: var(--muted); font-weight: 500; }
+.kpi .v { font: 750 30px/1.05 var(--font-display); letter-spacing: -.02em; }
+.kpi .v small { font: 600 15px/1 var(--font-body); color: var(--fg-2); letter-spacing: 0; }
+.kpi .s { font-size: 13px; color: var(--fg-2); }
+.kpi.click { cursor: pointer; text-align: left; border: 1px solid var(--glass-edge); font: inherit; color: inherit; }
+.kpi.click:hover { border-color: var(--fg-2); }
+.delta { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; font-size: 13px; }
+.delta.good { color: var(--down); } .delta.bad { color: var(--up); } .delta.flat { color: var(--muted); }
+
+/* Sections */
+.sec { margin-top: 26px; }
+.sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 4px 12px; }
+.sec-sub { color: var(--muted); font-size: 14px; margin: 4px 0 0; max-width: 70ch; }
+
+/* Reliability chips */
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px 4px 7px; border-radius: 999px;
+  font: 600 12px/1.2 var(--font-body); white-space: nowrap;
+}
+.chip svg { width: 13px; height: 13px; flex: none; }
+.chip.ok { background: var(--ok-bg); color: var(--ok); }
+.chip.ind { background: var(--ind-bg); color: var(--ind); }
+.chip.none { background: var(--none-bg); color: var(--none); }
+.chip.miss { background: var(--miss-bg); color: var(--miss); }
+.chip.sale { background: var(--sale-bg); color: var(--sale); }
+.chip.kind { background: var(--chip); color: var(--fg-2); font-weight: 500; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13px; color: var(--fg-2); }
+.legend-row .chip { font-size: 11.5px; }
+
+/* Duel cards (current state) */
+.duels { display: grid; gap: 10px; }
+.duel { padding: 14px 16px; display: grid; grid-template-columns: 190px 1fr 1fr 220px; gap: 14px; align-items: stretch; }
+.duel .who { display: grid; align-content: start; gap: 6px; }
+.duel .who b { font: 700 19px/1.1 var(--font-display); }
+.pcell { border-radius: var(--r-md); background: var(--glass-strong); border: 1px solid var(--line); padding: 10px 12px; display: grid; gap: 5px; align-content: start; min-width: 0; }
+.pcell .lab { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--fg-2); font-weight: 600; }
+.sw { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.sw.b { background: var(--bombay); } .sw.t { background: var(--tanq); }
+.pcell .price { font: 750 24px/1.05 var(--font-display); letter-spacing: -.02em; }
+.pcell .price.na { font: 600 15px/1.3 var(--font-body); color: var(--fg-2); letter-spacing: 0; }
+.strike { text-decoration: line-through; color: var(--muted); font-size: 13px; font-weight: 500; margin-left: 4px; }
+.pcell .note { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.pcell .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.verdict { display: grid; align-content: center; gap: 6px; padding: 4px 2px; }
+.verdict .vt { font: 700 17px/1.2 var(--font-display); }
+.verdict .vs { font-size: 12.5px; color: var(--muted); }
+.verdict.na .vt { color: var(--fg-2); font: 600 14px/1.35 var(--font-body); }
+.duel details { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 8px; }
+.duel summary { cursor: pointer; font-size: 13px; color: var(--fg-2); font-weight: 600; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+.duel summary::-webkit-details-marker { display: none; }
+.duel summary::before { content: "▸"; transition: transform .2s; display: inline-block; }
+.duel details[open] summary::before { transform: rotate(90deg); }
+.duel details ul { margin: 8px 0 2px; padding-left: 18px; color: var(--fg-2); font-size: 13.5px; }
+.duel details li { margin: 3px 0; }
+.conflict { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: var(--warn-fg); background: var(--warn-bg); border: 1px solid var(--warn-edge); padding: 7px 10px; border-radius: var(--r-sm); grid-column: 1 / -1; }
+.conflict svg { width: 15px; height: 15px; flex: none; margin-top: 1px; }
+
+/* Method */
+.method { padding: 18px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; }
+.method h3 { margin-bottom: 6px; }
+.method ul { margin: 0; padding-left: 18px; color: var(--fg-2); font-size: 14px; }
+.method li { margin: 4px 0; }
+.sources { font-size: 13px; color: var(--fg-2); columns: 2; column-gap: 28px; padding-left: 18px; margin: 0; }
+.sources li { margin: 3px 0; break-inside: avoid; }
+
+/* Demo */
+.banner {
+  display: flex; gap: 12px; align-items: flex-start; padding: 13px 16px; border-radius: var(--r-md);
+  background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-edge); margin: 26px 0 0;
+}
+.banner svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+.banner b { font-weight: 700; }
+.controls { position: sticky; top: 70px; z-index: 20; padding: 8px; border-radius: 18px; margin: 14px 0 16px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.stepper { display: flex; align-items: center; gap: 4px; }
+.stepper .icon-btn { width: 34px; height: 34px; }
+.stepper .icon-btn[disabled] { opacity: .35; cursor: default; }
+.wk { min-width: 186px; text-align: center; font-weight: 600; font-size: 14px; line-height: 1.2; }
+.wk small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+.ctl { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--chip); }
+.seg button { appearance: none; border: 0; background: transparent; padding: 7px 11px; border-radius: 999px; font: 600 13px/1 var(--font-body); color: var(--fg-2); cursor: pointer; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--glass-strong); color: var(--fg); box-shadow: 0 1px 3px var(--glass-shade); }
+
+.table-wrap { overflow-x: auto; border-radius: var(--r-lg); }
+table { border-collapse: collapse; width: 100%; }
+.matrix { padding: 6px 6px 8px; }
+.matrix table { min-width: 860px; }
+.matrix th { font: 600 12px/1.2 var(--font-body); color: var(--muted); text-align: left; padding: 10px 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.matrix th.num, .matrix td.num { text-align: right; }
+.matrix td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: 14px; }
+.matrix tbody tr { cursor: pointer; transition: background .15s; }
+.matrix tbody tr:hover { background: var(--chip); }
+.matrix tbody tr[aria-expanded="true"] { background: var(--chip); box-shadow: inset 3px 0 0 var(--ink); }
+.matrix tbody tr:last-child td { border-bottom: 0; }
+.matrix .cn { font-weight: 700; font-family: var(--font-display); font-size: 16px; }
+.matrix .cn small { display: block; font: 500 12px/1.3 var(--font-body); color: var(--muted); }
+.pv { font-weight: 650; white-space: nowrap; }
+.pv .tag { display: inline-block; margin-left: 6px; font: 700 10.5px/1 var(--font-body); padding: 3px 5px; border-radius: 5px; background: var(--sale-bg); color: var(--sale); vertical-align: 1px; }
+.pv .reg { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
+.na { color: var(--muted); font-size: 13px; font-weight: 500; }
+.dlt { display: block; font-size: 12px; font-weight: 600; }
+.dlt.up { color: var(--up); } .dlt.dn { color: var(--down); } .dlt.eq { color: var(--muted); font-weight: 500; }
+.idx { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.idx b { font: 700 17px/1 var(--font-display); min-width: 34px; text-align: right; }
+.ibar { width: 64px; height: 8px; position: relative; background: var(--chip); border-radius: 4px; }
+.ibar::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--muted); }
+.ibar i { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.spark { display: block; }
+.chev { width: 16px; height: 16px; color: var(--muted); transition: transform .2s; }
+tr[aria-expanded="true"] .chev { transform: rotate(90deg); }
+
+/* Detail panel */
+.detail { padding: 18px 18px 14px; margin-top: 12px; scroll-margin-top: 140px; }
+.detail-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.detail-head > div { min-width: 0; }
+.detail-head .sub { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 18px; margin-top: 12px; }
+.chart-box { position: relative; min-width: 0; }
+.chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--fg-2); margin: 0 0 6px; align-items: center; }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend .mk { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--muted); background: transparent; }
+.chart-legend .mk.f { background: var(--muted); }
+svg text { font-family: var(--font-body); }
+.tip {
+  position: absolute; pointer-events: none; z-index: 5; min-width: 180px; padding: 10px 12px; border-radius: 12px;
+  background: var(--glass-strong); border: 1px solid var(--line); box-shadow: 0 12px 30px -12px var(--glass-shade);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-size: 13px; line-height: 1.45;
+}
+.tip .tt { font-weight: 700; margin-bottom: 4px; }
+.tip .tr { display: flex; justify-content: space-between; gap: 14px; align-items: center; }
+.tip .tr span:first-child { display: inline-flex; gap: 6px; align-items: center; color: var(--fg-2); }
+.tip .foot { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--line); color: var(--fg-2); }
+.events { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ev { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; padding: 9px 10px; border-radius: 12px; background: var(--glass-strong); border: 1px solid var(--line); font-size: 13.5px; }
+.ev.click { cursor: pointer; }
+.ev.click:hover { border-color: var(--fg-2); }
+.ev .ic { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; }
+.ev .ic svg { width: 15px; height: 15px; }
+.ev .ic.promo { background: var(--sale-bg); color: var(--sale); }
+.ev .ic.up { background: rgba(164,85,26,.12); color: var(--up); }
+.ev .ic.dn { background: var(--ok-bg); color: var(--down); }
+.ev .ic.info { background: var(--none-bg); color: var(--none); }
+.ev .ic.miss { background: var(--miss-bg); color: var(--miss); }
+.ev small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+.empty { color: var(--muted); font-size: 13.5px; padding: 10px 2px; }
+.wtable { margin-top: 14px; }
+.wtable summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--fg-2); }
+.wtable table { font-size: 13px; margin-top: 8px; min-width: 520px; }
+.wtable th, .wtable td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.wtable th:first-child, .wtable td:first-child { text-align: left; }
+.wtable th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.wtable tr.sel td { background: var(--chip); font-weight: 650; }
+
+/* Heatmap */
+.heat { padding: 8px 8px 10px; }
+.heat table { min-width: 760px; border-collapse: separate; border-spacing: 3px; }
+.heat th { font: 600 11.5px/1.2 var(--font-body); color: var(--muted); padding: 4px 2px 6px; text-align: center; white-space: nowrap; }
+.heat th.rowh { text-align: left; padding-left: 6px; font: 700 14px/1.2 var(--font-display); color: var(--fg); width: 92px; }
+.heat th.cur { color: var(--fg); }
+.heat td { padding: 0; }
+.hc {
+  appearance: none; border: 0; width: 100%; min-width: 48px; height: 38px; border-radius: 7px; cursor: pointer;
+  font: 650 13px/1 var(--font-body); color: var(--fg); background: var(--d-mid); display: grid; place-items: center; position: relative;
+}
+.hc:hover { outline: 2px solid var(--fg-2); outline-offset: 1px; }
+.hc.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
+.hc.gap { background: repeating-linear-gradient(135deg, var(--chip) 0 5px, transparent 5px 10px); color: var(--muted); font-weight: 500; font-size: 12px; cursor: pointer; }
+.hc .pm { position: absolute; top: 3px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--sale); }
+.scale { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--fg-2); margin: 10px 4px 0; }
+.scale .bar-s { display: flex; gap: 2px; }
+.scale .bar-s i { width: 26px; height: 12px; border-radius: 3px; display: block; }
+.scale .gap-s { width: 26px; height: 12px; border-radius: 3px; background: repeating-linear-gradient(135deg, var(--muted) 0 2px, transparent 2px 5px); opacity: .5; }
+
+.foot-note { color: var(--muted); font-size: 12.5px; margin: 28px 4px 0; }
+
+@media (max-width: 980px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .duel { grid-template-columns: 1fr 1fr; }
+  .duel .who { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .verdict { grid-column: 1 / -1; padding-top: 0; }
+  .detail-grid { grid-template-columns: 1fr; }
+  .method { grid-template-columns: 1fr; }
+  .sources { columns: 1; }
+}
+@media (max-width: 640px) {
+  .brand span { display: none; }
+  .mode { padding: 9px 11px; font-size: 13px; }
+  .mode .long { display: none; }
+  .mode .short { display: inline; }
+  .matrix td:first-child, .matrix th:first-child, .heat th.rowh { position: sticky; left: 0; z-index: 2; background: var(--glass-strong); }
+  .matrix td:first-child { box-shadow: 1px 0 0 var(--line); }
+  .kpi .v { font-size: 25px; }
+  .duel { grid-template-columns: 1fr; padding: 12px; }
+  .controls { top: 64px; }
+  .wk { min-width: 150px; }
+  .hero { padding-top: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="wrap">
+
+  <header class="bar glass" role="banner">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3h14l-6 8v7.5l3 1.5H8l3-1.5V11L5 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.2 6.5h7.6" stroke="var(--bombay)" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span>Alco-Radar</span>
+    </div>
+    <nav class="modes" role="tablist" aria-label="Režim">
+      <button class="mode" role="tab" id="tab-now" aria-selected="true" aria-controls="view-now" data-view="now"><span class="long">Aktuální stav</span><span class="short">Nyní</span></button>
+      <button class="mode" role="tab" id="tab-demo" aria-selected="false" aria-controls="view-demo" data-view="demo"><span class="long">Týdenní měření</span><span class="short">Týdně</span><span class="demo-tag">DEMO</span></button>
+    </nav>
+    <button class="icon-btn" id="theme" type="button" aria-label="Přepnout světlý / tmavý režim" title="Světlý / tmavý režim">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" stroke-linejoin="round"/></svg>
+    </button>
+  </header>
+
+  <!-- ============ CURRENT STATE ============ -->
+  <main id="view-now" role="tabpanel" aria-labelledby="tab-now">
+    <section class="hero">
+      <div class="eyebrow">
+        <span><i class="dot" style="background:var(--bombay)"></i>Bombay Sapphire 40 %</span>
+        <span>vs</span>
+        <span><i class="dot" style="background:var(--tanq)"></i>Tanqueray London Dry 43,1 %</span>
+        <span>· 0,7 l · stav k 1. 12. 2026</span>
+      </div>
+      <h1>Kde je Bombay levnější než Tanqueray?</h1>
+      <p class="lead">Ověřenou cenu máme zatím jen ve <b>2 ze 7 řetězců</b> a v žádném pro obě značky zároveň. Níže je, co víme, jak moc tomu věříme a odkud to pochází. Cena = za kolik se dá koupit v prodejně, včetně akcí a věrnostních cen (aplikace, Clubcard).</p>
+      <div class="hero-actions">
+        <button class="btn primary" type="button" data-go="demo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" stroke-linecap="round"/></svg>
+          Ukázat demo týdenního měření
+        </button>
+        <a class="btn" href="#metodika">Jak měříme a co chybí</a>
+      </div>
+    </section>
+
+    <div class="kpis" id="now-kpis"></div>
+
+    <section class="sec" aria-labelledby="h-duels">
+      <div class="sec-head">
+        <div>
+          <h2 id="h-duels">Souboj po řetězcích</h2>
+          <p class="sec-sub">Seřazeno podle toho, jak spolehlivá data máme. U každé ceny je vidět, odkud je a jestli je ověřená.</p>
+        </div>
+        <div class="legend-row" id="rel-legend"></div>
+      </div>
+      <div class="duels" id="duels"></div>
+    </section>
+
+    <section class="sec" id="metodika" aria-labelledby="h-method">
+      <div class="sec-head"><h2 id="h-method">Jak měříme a co chybí</h2></div>
+      <div class="method glass">
+        <div>
+          <h3>Pravidla srovnání</h3>
+          <ul>
+            <li><b>Cenový index</b> = cena Bombay / cena Tanqueray × 100. Tanqueray = 100, pod 100 je Bombay levnější.</li>
+            <li>Porovnává se <b>cena k nákupu v prodejně</b>: akční cena, pokud platí, včetně ceny v aplikaci Můj Albert, Clubcard (Tesco) a Můj Globus.</li>
+            <li>Jen láhev 0,7 l, bez dárkových balení („+ sklenička“, „+ Kinley“). Párování podle EAN: Bombay 5010677714006, Tanqueray 5000281015248.</li>
+            <li>Tanqueray má 43,1 % alkoholu, Bombay 40 %. Index to nezohledňuje.</li>
+            <li>Nenačteno ≠ nenabízí. „Nenalezeno“ platí jako ověřené až po 2 měřeních po sobě.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Co zatím chybí</h3>
+          <ul>
+            <li>Přímé načtení webů řetězců. Zatím čerpáme z výsledků vyhledávání; po povolení domén se ceny ověří přímo.</li>
+            <li>Referenční prodejna pro každý řetězec (Kaufland a Tesco mají ceny podle prodejny).</li>
+            <li>Kaufland a Lidl zveřejňují online jen akce. Mimo akci je výsledek „není v akci“, ne cena.</li>
+            <li>PENNY: že Bombay ani Tanqueray nelistuje, je zatím jen domněnka z nepřímých signálů.</li>
+          </ul>
+        </div>
+        <div style="grid-column:1/-1">
+          <h3>Zdroje</h3>
+          <ul class="sources" id="sources"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ DEMO ============ -->
+  <main id="view-demo" role="tabpanel" aria-labelledby="tab-demo" hidden>
+    <div class="banner" role="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" stroke-linejoin="round"/><path d="M12 10v4M12 17.5v.5" stroke-linecap="round"/></svg>
+      <div><b>Demo se smyšlenými daty.</b> Ukázka, jak by stránka vypadala při měření každé pondělí. Ceny ani akce nejsou skutečné; chování řetězců (Kaufland a Lidl jen akce, PENNY nenabízí) odpovídá tomu, co víme dnes.</div>
+    </div>
+
+    <div class="controls glass" role="group" aria-label="Výběr období">
+      <div class="stepper">
+        <button class="icon-btn" id="wk-prev" type="button" aria-label="Předchozí týden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="wk" id="wk-label" aria-live="polite"></div>
+        <button class="icon-btn" id="wk-next" type="button" aria-label="Další týden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="ctl">Porovnat s
+        <div class="seg" id="cmp-seg">
+          <button type="button" data-cmp="1" aria-pressed="true">minulým týdnem</button>
+          <button type="button" data-cmp="4" aria-pressed="false">před 4 týdny</button>
+        </div>
+      </div>
+      <div class="ctl">Cena
+        <div class="seg" id="basis-seg">
+          <button type="button" data-basis="buy" aria-pressed="true">k nákupu</button>
+          <button type="button" data-basis="reg" aria-pressed="false">běžná</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpis" id="demo-kpis"></div>
+
+    <section class="sec" aria-labelledby="h-matrix" style="margin-top:6px">
+      <div class="sec-head">
+        <div>
+          <h2 id="h-matrix">Ceny v týdnu <span id="mx-week"></span></h2>
+          <p class="sec-sub">Klikněte na řetězec pro vývoj cen, tabulku po týdnech a změny. Šipky ukazují změnu proti srovnávanému týdnu.</p>
+        </div>
+      </div>
+      <div class="matrix glass table-wrap"><table id="matrix"></table></div>
+      <div id="detail-slot"></div>
+    </section>
+
+    <section class="sec" aria-labelledby="h-heat">
+      <div class="sec-head">
+        <div>
+          <h2 id="h-heat">Index po týdnech</h2>
+          <p class="sec-sub">Každá buňka je jeden řetězec v jednom týdnu. Kliknutím otevřete daný týden i detail řetězce. Tečka = některá značka byla v akci.</p>
+        </div>
+      </div>
+      <div class="heat glass table-wrap"><table id="heat"></table></div>
+      <div class="scale" aria-hidden="true">
+        <span>Bombay levnější</span>
+        <span class="bar-s"><i style="background:var(--d-b3)"></i><i style="background:var(--d-b2)"></i><i style="background:var(--d-b1)"></i><i style="background:var(--d-mid)"></i><i style="background:var(--d-r1)"></i><i style="background:var(--d-r2)"></i><i style="background:var(--d-r3)"></i></span>
+        <span>Bombay dražší</span>
+        <span style="margin-left:10px" class="gap-s"></span><span>nelze porovnat</span>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="h-events">
+      <div class="sec-head">
+        <div>
+          <h2 id="h-events">Co se změnilo</h2>
+          <p class="sec-sub" id="ev-sub"></p>
+        </div>
+      </div>
+      <ul class="events" id="events"></ul>
+    </section>
+  </main>
+
+  <p class="foot-note">Alco-Radar · koncept stránky. Stav „aktuálně“ vychází z rešerše 1. 12. 2026; demo je ilustrační.</p>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const kc = n => n == null ? "–" : (Number.isInteger(n) ? n.toLocaleString("cs-CZ") : n.toLocaleString("cs-CZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + " Kč";
+const pct = n => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n).toLocaleString("cs-CZ", { maximumFractionDigits: 1 }) + " %";
+const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const ICON = {
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12.5 4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ind: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2" stroke-linecap="round"/></svg>',
+  none: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 12h12" stroke-linecap="round"/></svg>',
+  miss: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4M8.5 11h5" stroke-linecap="round"/></svg>',
+  sale: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12V4h8l10 10-8 8L3 12Z" stroke-linejoin="round"/><circle cx="7.5" cy="8.5" r="1.3" fill="currentColor"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M6 11l6-6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  dn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M6 13l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3Z" stroke-linejoin="round"/><path d="M12 10v4M12 17.5v.5" stroke-linecap="round"/></svg>',
+  chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg>'
+};
+const REL = {
+  ok:   { cls: "ok",   label: "Ověřeno",        help: "oficiální zdroj řetězce + shoda s nezávislým zdrojem" },
+  ind:  { cls: "ind",  label: "Orientační",     help: "z výsledků vyhledávání, datum snímku nejisté" },
+  none: { cls: "none", label: "Bez ceny",       help: "produkt není v akci a běžnou cenu řetězec online neukazuje" },
+  miss: { cls: "miss", label: "Nenalezeno",     help: "v žádném zdroji jsme produkt nenašli" }
+};
+const chip = (k, txt) => `<span class="chip ${REL[k].cls}" title="${esc(REL[k].help)}">${ICON[k]}${esc(txt || REL[k].label)}</span>`;
+const saleChip = txt => `<span class="chip sale">${ICON.sale}${esc(txt)}</span>`;
+
+/* ---------- theme ---------- */
+const root = document.documentElement;
+try { const t = localStorage.getItem("alco-radar-theme"); if (t) root.dataset.theme = t; } catch (e) {}
+$("#theme").addEventListener("click", () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("alco-radar-theme", root.dataset.theme); } catch (e) {}
+  if (state.view === "demo") renderDetail();
+});
+
+/* =========================================================
+   CURRENT STATE — research 1. 12. 2026 (search-index snapshots)
+   ========================================================= */
+const NOW = [
+  { id: "kaufland", name: "Kaufland", kind: "Jen akce, po prodejnách",
+    B: { price: 499.90, reg: 729.90, promo: "Vánoční katalog 25. 11.–26. 12. 2026", rel: "ok", note: "Oficiální nabídka prodejen; stejnou cenu ukazuje i druhý nezávislý zdroj." },
+    T: { na: "Není v akci", rel: "none", note: "Kaufland online ukazuje jen akce, běžnou cenu z regálu nezveřejňuje." },
+    verdict: null, verdictNa: "Nelze porovnat: Tanqueray nemá online cenu",
+    details: ["Bombay je v akci −31 % proti běžné ceně 729,90 Kč.", "Akční nabídka se liší podle prodejny; pro měření je potřeba zvolit referenční prodejnu."] },
+  { id: "billa", name: "BILLA", kind: "Katalog s cenami",
+    B: { na: "Cena nezjištěna", rel: "ind", note: "Produkt v katalogu billa.cz je; snímky z různých dnů ukazují 509,90–729 Kč." },
+    T: { price: 549.90, reg: 749.90, promo: "Akce, platnost neuvedena", rel: "ok", note: "Katalog billa.cz; stejnou cenu ukazuje i druhý nezávislý zdroj." },
+    verdict: null, verdictNa: "Nelze porovnat: chybí aktuální cena Bombay",
+    details: ["BILLA zrušila e-shop k 31. 1. 2026; katalog s cenami na billa.cz zůstal.", "Tanqueray je v akci −27 %."] },
+  { id: "globus", name: "Globus", kind: "Katalog + e-shop",
+    B: { price: 499.90, rel: "ind", note: "globus.cz i iGlobus shodně; datum snímku neznámé." },
+    T: { price: 539.90, rel: "ind", note: "Stránka produktu ukazuje 499,90 Kč, nejspíš starší akce." },
+    verdict: 499.90 / 539.90 * 100, verdictInd: true,
+    conflict: "Jiný zdroj dnes uvádí 729,90 Kč (Bombay) a 629,90 Kč (Tanqueray). Rozpor je nutné ověřit přímo na webu Globusu.",
+    details: ["Že cena v e-shopu odpovídá ceně v hypermarketu, Globus výslovně neuvádí; e-shop přebírá akce a ceny Můj Globus."] },
+  { id: "tesco", name: "Tesco", kind: "E-shop = ceny v prodejně",
+    B: { range: [669, 729], rel: "ind", note: "Běžná cena; Clubcard 499,90 Kč platila do 5. 5. 2026." },
+    T: { price: 679, rel: "ind", note: "Nejčastější cena; ve snímcích 529–719 Kč. Clubcard 569 Kč do 22. 6. 2026." },
+    verdictRange: [669 / 679 * 100, 729 / 679 * 100], verdictInd: true,
+    details: ["Ceny v e-shopu odpovídají cenám v prodejně včetně Clubcard (MediaGuru 2023, Deník 2012).", "E-shop počítá ceny podle doručovací prodejny."] },
+  { id: "albert", name: "Albert", kind: "Katalog + leták, vč. aplikace",
+    B: { na: "Cena nezjištěna", rel: "ind", note: "Produkt v katalogu albert.cz/shop je, cenu vyhledávač nezobrazil." },
+    T: { na: "V katalogu nenalezen", rel: "miss", note: "Poslední akce: 539 Kč, 19.–25. 8. 2026." },
+    verdict: null, verdictNa: "Nelze porovnat: chybí obě ceny",
+    details: ["Počítáme i ceny přes aplikaci Můj Albert."] },
+  { id: "lidl", name: "Lidl", kind: "Jen akce v letáku",
+    B: { na: "Není v akci", rel: "none", note: "Poslední akce: 499,90 Kč, 18. 11.–31. 12. 2025." },
+    T: { na: "Není v akci", rel: "none", note: "Poslední akce: 499,90 Kč, říjen 2025." },
+    verdict: null, verdictNa: "Nelze porovnat: ani jedna značka teď není v akci",
+    details: ["Lidl má dva letáky týdně (Po–St, Čt–Ne) a katalogy; akce často trvají jen 3–4 dny.", "Stav „není v akci“ je orientační: letáky od 30. 11. a 3. 12. nebyly přečteny celé."] },
+  { id: "penny", name: "PENNY", kind: "Jen akce",
+    B: { na: "Nenalezen", rel: "miss", note: "Ani v nabídce, ani v historii akcí." },
+    T: { na: "Nenalezen", rel: "miss", note: "Ani v nabídce, ani v historii akcí." },
+    verdict: null, verdictNa: "Pravděpodobně nenabízí ani jednu značku (domněnka)",
+    details: ["PENNY prodává jiné giny (Beefeater, GMG, Dynybyl, Kingsley).", "Ověřit u KAM pro PENNY nebo přímo na penny.cz."] }
+];
+const SOURCES = [
+  ["Kaufland – aktuální nabídka", "https://prodejny.kaufland.cz/nabidka/prehled.html"],
+  ["BILLA – Tanqueray 0,7 l", "https://shop.billa.cz/produkt/tanqueray-f-london-dry-431-07l-82313955"],
+  ["BILLA – kategorie Gin", "https://www.billa.cz/produkty/gin-1561"],
+  ["Globus – Bombay Sapphire", "https://www.globus.cz/cela-nabidka/produkt-01139202006"],
+  ["Globus – Tanqueray", "https://www.globus.cz/cela-nabidka/produkt-01250557009"],
+  ["iGlobus – Bombay Sapphire", "https://shop.iglobus.cz/cz/bombay-sapphire-london-dry-gin-07-l/5010677714006"],
+  ["Tesco – Bombay Sapphire", "https://nakup.itesco.cz/shop/cs-CZ/products/2001011796591"],
+  ["Tesco – Tanqueray", "https://nakup.itesco.cz/groceries/cs-CZ/products/2001130565746"],
+  ["Albert – Bombay Sapphire", "https://www.albert.cz/shop/Napoje/Lihoviny/Gin-a-Tequila/Bombay-Sapphire-London-Dry-Gin-40-/p/24393522"],
+  ["Lidl – akční leták", "https://www.lidl.cz/c/akcni-letak/s10008644"],
+  ["akcniletak.cz – gin v Lidlu", "https://www.akcniletak.cz/nabidky/gin/lidl"],
+  ["PENNY – nabídky", "https://www.penny.cz/nabidky"],
+  ["Kupi – gin v PENNY", "https://www.kupi.cz/slevy/gin-tequila-a-ostatni-lihoviny/penny-market"],
+  ["Kupi – Tanqueray", "https://www.kupi.cz/sleva/gin-tanqueray"],
+  ["MediaGuru – Tesco online ceny", "https://www.mediaguru.cz/clanky/2023/05/tesco-uvadi-do-ostreho-provozu-svuj-program-online-club/"],
+  ["Lupa – BILLA ruší e-shop", "https://www.lupa.cz/aktuality/billa-zavre-vlastni-online-shop-partneri-v-quick-commerce-to-zvladnou-efektivneji-naznacuje/"]
+];
+
+function verdictText(idx) {
+  const d = Math.round(idx - 100);
+  if (d === 0) return "Za stejnou cenu";
+  return d < 0 ? `Bombay o ${-d} % levnější` : `Bombay o ${d} % dražší`;
+}
+
+function priceCell(p, label, sw) {
+  let main;
+  if (p.price != null) main = `<div class="price">${kc(p.price)}${p.reg && p.reg !== p.price ? `<span class="strike">${kc(p.reg)}</span>` : ""}</div>`;
+  else if (p.range) main = `<div class="price">${p.range[0]}–${kc(p.range[1])}</div>`;
+  else main = `<div class="price na">${esc(p.na)}</div>`;
+  const chips = [chip(p.rel), p.promo ? saleChip(p.promo) : ""].join("");
+  return `<div class="pcell"><div class="lab"><i class="sw ${sw}"></i>${label}</div>${main}<div class="chips">${chips}</div>${p.note ? `<div class="note">${esc(p.note)}</div>` : ""}</div>`;
+}
+
+function renderNow() {
+  const cells = NOW.flatMap(c => [c.B, c.T]);
+  const verified = cells.filter(p => p.rel === "ok").length;
+  const both = NOW.filter(c => c.B.rel === "ok" && c.T.rel === "ok").length;
+  $("#now-kpis").innerHTML = [
+    `<div class="kpi glass"><div class="k">Ověřené ceny</div><div class="v">${verified} <small>z ${cells.length}</small></div><div class="s">7 řetězců × 2 značky</div></div>`,
+    `<div class="kpi glass"><div class="k">Bombay v akci</div><div class="v">${kc(499.90)}</div><div class="s">Kaufland, do 26. 12. · −31 %</div></div>`,
+    `<div class="kpi glass"><div class="k">Tanqueray v akci</div><div class="v">${kc(549.90)}</div><div class="s">BILLA · −27 %</div></div>`,
+    `<div class="kpi glass"><div class="k">Férové srovnání obou</div><div class="v">${both} <small>řetězců</small></div><div class="s">obě ceny ověřené ve stejném řetězci</div></div>`
+  ].join("");
+  $("#rel-legend").innerHTML = Object.keys(REL).map(k => chip(k)).join("") + saleChip("Akce");
+
+  $("#duels").innerHTML = NOW.map(c => {
+    let v;
+    if (c.verdict != null) v = `<div class="verdict"><div class="vt">${verdictText(c.verdict)}</div><div class="vs">Index ${Math.round(c.verdict)}${c.verdictInd ? " · orientační" : ""}</div></div>`;
+    else if (c.verdictRange) v = `<div class="verdict"><div class="vt">Přibližně stejně</div><div class="vs">Index ${Math.round(c.verdictRange[0])}–${Math.round(c.verdictRange[1])} · orientační</div></div>`;
+    else v = `<div class="verdict na"><div class="vt">${esc(c.verdictNa)}</div></div>`;
+    return `<article class="duel glass" aria-label="${esc(c.name)}">
+      <div class="who"><b>${esc(c.name)}</b><span class="chip kind">${esc(c.kind)}</span></div>
+      ${priceCell(c.B, "Bombay Sapphire", "b")}
+      ${priceCell(c.T, "Tanqueray", "t")}
+      ${v}
+      ${c.conflict ? `<div class="conflict">${ICON.warn}<span>${esc(c.conflict)}</span></div>` : ""}
+      <details><summary>Poznámky ke zdroji</summary><ul>${c.details.map(d => `<li>${esc(d)}</li>`).join("")}</ul></details>
+    </article>`;
+  }).join("");
+  $("#sources").innerHTML = SOURCES.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("");
+}
+
+/* =========================================================
+   DEMO — fictional weekly measurements (every Monday)
+   ========================================================= */
+const W0 = 38, NW = 12;
+const WEEKS = Array.from({ length: NW }, (_, i) => {
+  const mon = new Date(Date.UTC(2026, 8, 14 + 7 * i)), sun = new Date(mon.getTime() + 6 * 864e5);
+  const f = d => `${d.getUTCDate()}. ${d.getUTCMonth() + 1}.`;
+  return { n: W0 + i, label: `Týden ${W0 + i}`, range: `${f(mon)}–${f(sun)}`, short: f(mon) };
+});
+// promos: week -> [price, label, original price shown in leaflet]
+const DEMO = [
+  { id: "tesco", name: "Tesco", kind: "regál + akce",
+    B: { reg: 729, regFrom: { 46: 749 }, promos: { 41: [499.90, "Clubcard"], 42: [499.90, "Clubcard"] } },
+    T: { reg: 679, promos: { 44: [569, "Clubcard"], 45: [569, "Clubcard"], 46: [569, "Clubcard"] } } },
+  { id: "globus", name: "Globus", kind: "regál + akce", failed: [44],
+    B: { reg: 729.90, promos: { 47: [499.90, "Můj Globus"], 48: [499.90, "Můj Globus"], 49: [499.90, "Můj Globus"] } },
+    T: { reg: 629.90, promos: { 39: [539.90, "leták"], 40: [539.90, "leták"] } } },
+  { id: "billa", name: "BILLA", kind: "regál + akce",
+    B: { reg: 729.90, promos: { 43: [509.90, "leták"], 44: [509.90, "leták"] } },
+    T: { reg: 749.90, promos: { 48: [549.90, "leták"], 49: [549.90, "leták"] } } },
+  { id: "albert", name: "Albert", kind: "regál + akce",
+    B: { reg: 719, promos: { 45: [479, "aplikace"], 46: [479, "aplikace"] } },
+    T: { reg: 699, promos: { 38: [539, "aplikace"], 39: [539, "aplikace"] } } },
+  { id: "kaufland", name: "Kaufland", kind: "jen akce",
+    B: { reg: null, promos: { 40: [539.90, "leták", 599.90], 48: [499.90, "Vánoční katalog", 729.90], 49: [499.90, "Vánoční katalog", 729.90] } },
+    T: { reg: null, promos: { 42: [599.90, "leták", 679.90], 49: [579.90, "Vánoční katalog", 679.90] } } },
+  { id: "lidl", name: "Lidl", kind: "jen akce",
+    B: { reg: null, promos: { 43: [499.90, "leták Čt–Ne"] } },
+    T: { reg: null, promos: { 40: [499.90, "leták Čt–Ne"] } } },
+  { id: "penny", name: "PENNY", kind: "jen akce", never: true, B: {}, T: {} }
+];
+const byId = Object.fromEntries(DEMO.map(c => [c.id, c]));
+
+function regAt(spec, w) {
+  let r = spec.reg;
+  if (spec.regFrom) for (const [k, v] of Object.entries(spec.regFrom)) if (w >= +k) r = v;
+  return r;
+}
+// one observation: state ok | nopromo | notfound | failed
+function obs(c, p, w) {
+  if (c.failed && c.failed.includes(w)) return { state: "failed" };
+  if (c.never) return { state: "notfound" };
+  const spec = c[p], pr = spec.promos && spec.promos[w], reg = regAt(spec, w);
+  if (pr) return { state: "ok", price: pr[0], reg: pr[2] ?? reg, promo: pr[1] };
+  if (reg != null) return { state: "ok", price: reg, reg, promo: null };
+  return { state: "nopromo" };
+}
+const val = (o, basis) => o.state !== "ok" ? null : basis === "reg" ? o.reg : o.price;
+function index(c, w, basis) {
+  const b = val(obs(c, "B", w), basis), t = val(obs(c, "T", w), basis);
+  return b != null && t != null ? b / t * 100 : null;
+}
+
+/* ---------- state + URL ---------- */
+const state = { view: "now", w: W0 + NW - 1, cmp: 1, basis: "buy", open: null };
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("v") === "demo") state.view = "demo";
+  const w = +h.get("w"); if (w >= W0 && w < W0 + NW) state.w = w;
+  if (h.get("c") && byId[h.get("c")]) state.open = h.get("c");
+  if (h.get("cmp") === "4") state.cmp = 4;
+  if (h.get("p") === "reg") state.basis = "reg";
+}
+function writeHash() {
+  const h = new URLSearchParams();
+  if (state.view === "demo") {
+    h.set("v", "demo"); h.set("w", state.w);
+    if (state.cmp !== 1) h.set("cmp", state.cmp);
+    if (state.basis !== "buy") h.set("p", state.basis);
+    if (state.open) h.set("c", state.open);
+  }
+  history.replaceState(null, "", h.toString() ? "#" + h : location.pathname + location.search);
+}
+const cmpWeek = () => Math.max(W0, state.w - state.cmp);
+const wk = n => WEEKS[n - W0];
+
+/* ---------- view switching ---------- */
+function setView(v, focus) {
+  state.view = v;
+  document.querySelectorAll(".mode").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v)));
+  $("#view-now").hidden = v !== "now"; $("#view-demo").hidden = v !== "demo";
+  if (v === "demo") renderDemo();
+  writeHash();
+  if (focus) window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => setView(b.dataset.go, true)));
+$(".modes").addEventListener("keydown", e => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const next = state.view === "now" ? "demo" : "now"; setView(next); $(`[data-view="${next}"]`).focus();
+});
+
+/* ---------- demo controls ---------- */
+$("#wk-prev").addEventListener("click", () => { if (state.w > W0) { state.w--; renderDemo(); } });
+$("#wk-next").addEventListener("click", () => { if (state.w < W0 + NW - 1) { state.w++; renderDemo(); } });
+$("#cmp-seg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state.cmp = +b.dataset.cmp; renderDemo(); });
+$("#basis-seg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state.basis = b.dataset.basis; renderDemo(); });
+document.addEventListener("keydown", e => {
+  if (state.view !== "demo" || e.target.closest("input, select, textarea")) return;
+  if (e.key === "Escape" && state.open) { state.open = null; renderDemo(); }
+});
+
+function deltaHtml(cur, prev, { unit = "%", invert = false, pts = false } = {}) {
+  if (cur == null || prev == null) return `<span class="dlt eq">bez srovnání</span>`;
+  const d = pts ? cur - prev : (cur - prev) / prev * 100;
+  if (Math.abs(d) < (pts ? 0.5 : 0.05)) return `<span class="dlt eq">beze změny</span>`;
+  const up = d > 0, good = invert ? !up : up;
+  const txt = pts ? `${d > 0 ? "+" : "−"}${Math.abs(Math.round(d))} b.` : pct(d);
+  return `<span class="dlt ${up ? "up" : "dn"}" title="${good ? "" : ""}">${up ? "▲" : "▼"} ${txt}</span>`;
+}
+
+function renderDemo() {
+  const w = state.w, cw = cmpWeek(), basis = state.basis;
+  $("#wk-label").innerHTML = `${wk(w).label}<small>${wk(w).range} 2026 · měřeno v pondělí</small>`;
+  $("#wk-prev").disabled = w === W0; $("#wk-next").disabled = w === W0 + NW - 1;
+  document.querySelectorAll("#cmp-seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.cmp === state.cmp)));
+  document.querySelectorAll("#basis-seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.basis === basis)));
+  $("#mx-week").textContent = `${w} (${wk(w).range})`;
+
+  renderKpis(w, cw, basis);
+  renderMatrix(w, cw, basis);
+  renderDetail();
+  renderHeat(basis);
+  renderEvents(w, cw);
+  writeHash();
+}
+
+function kpiData(w, basis) {
+  const idx = DEMO.map(c => index(c, w, basis)).filter(v => v != null);
+  return {
+    med: median(idx), n: idx.length,
+    cheaper: idx.filter(v => v < 99.5).length,
+    bPromo: DEMO.filter(c => obs(c, "B", w).promo).length,
+    tPromo: DEMO.filter(c => obs(c, "T", w).promo).length
+  };
+}
+function renderKpis(w, cw, basis) {
+  const a = kpiData(w, basis), b = kpiData(cw, basis), evs = events(w, cw).length;
+  const cmpTxt = state.cmp === 1 ? "minulému týdnu" : "týdnu " + cw;
+  const medTxt = a.med == null ? "–" : Math.round(a.med);
+  const medSub = a.med == null ? "nelze spočítat" : verdictText(a.med) + " (medián)";
+  $("#demo-kpis").innerHTML = [
+    `<div class="kpi glass"><div class="k">Cenový index · Tanqueray = 100</div><div class="v">${medTxt}</div><div class="s">${medSub}</div><div>${kpiDelta(a.med, b.med, true, cmpTxt)}</div></div>`,
+    `<div class="kpi glass"><div class="k">Bombay levnější</div><div class="v">${a.cheaper} <small>z ${a.n} srovnatelných</small></div><div class="s">řetězce s cenou obou značek</div><div>${kpiDelta(a.cheaper, b.cheaper, false, cmpTxt, "")}</div></div>`,
+    `<div class="kpi glass"><div class="k">V akci tento týden</div><div class="v">${a.bPromo} <small>Bombay</small> · ${a.tPromo} <small>Tanqueray</small></div><div class="s">počet řetězců s akcí</div><div><span class="delta flat">${state.cmp === 1 ? "minule" : "v týdnu " + cw}: ${b.bPromo} Bombay · ${b.tPromo} Tanqueray</span></div></div>`,
+    `<button class="kpi glass click" type="button" id="kpi-ev"><div class="k">Změny proti ${state.cmp === 1 ? "min. týdnu" : "týdnu " + cw}</div><div class="v">${evs}</div><div class="s">akce, změny cen, výpadky →</div></button>`
+  ].join("");
+  $("#kpi-ev").addEventListener("click", () => $("#h-events").scrollIntoView({ behavior: "smooth", block: "start" }));
+}
+function kpiDelta(cur, prev, isIndex, cmpTxt, unit = "") {
+  if (cur == null || prev == null) return `<span class="delta flat">bez srovnání s ${cmpTxt}</span>`;
+  const d = cur - prev;
+  if (Math.abs(d) < 0.5) return `<span class="delta flat">beze změny proti ${cmpTxt}</span>`;
+  // index going down = Bombay relatively cheaper = good for us
+  const good = isIndex ? d < 0 : d > 0;
+  const txt = isIndex ? `${d > 0 ? "+" : "−"}${Math.abs(Math.round(d))} b.` : `${d > 0 ? "+" : "−"}${Math.abs(d)}${unit}`;
+  return `<span class="delta ${good ? "good" : "bad"}">${d > 0 ? "▲" : "▼"} ${txt} proti ${cmpTxt}</span>`;
+}
+
+function obsCell(o, prevO, basis) {
+  if (o.state === "failed") return `<span class="na" title="Měření se nenačetlo – nelze ověřit">nenačteno</span>`;
+  if (o.state === "notfound") return `<span class="na">nenabízí</span>`;
+  if (o.state === "nopromo") return `<span class="na">není v akci</span>`;
+  const v = val(o, basis);
+  if (v == null) return `<span class="na">běžná cena neznámá</span>`;
+  const pv = prevO ? val(prevO, basis) : null;
+  const regLine = basis === "buy" && o.promo ? `<span class="reg">${o.reg ? "běžně " + kc(o.reg) : "běžná cena neuvedena"}</span>` : "";
+  return `<span class="pv">${kc(v)}${basis === "buy" && o.promo ? `<span class="tag" title="${esc(o.promo)}">AKCE</span>` : ""}${regLine}</span>${deltaHtml(v, pv)}`;
+}
+function ibar(idx) {
+  if (idx == null) return "";
+  const d = Math.max(-25, Math.min(25, idx - 100)), wpct = Math.abs(d) / 25 * 50;
+  const col = d < 0 ? "var(--d-b3)" : "var(--d-r3)";
+  return `<span class="ibar" aria-hidden="true"><i style="background:${col};${d < 0 ? `right:50%;width:${wpct}%` : `left:50%;width:${wpct}%`}"></i></span>`;
+}
+function sparkline(c, basis) {
+  const W = 110, H = 30, pts = WEEKS.map((wk, i) => ({ i, v: index(c, wk.n, basis) }));
+  const vs = pts.filter(p => p.v != null).map(p => p.v);
+  if (!vs.length) return `<span class="na">—</span>`;
+  const lo = Math.min(85, ...vs), hi = Math.max(115, ...vs);
+  const x = i => 3 + i * (W - 6) / (NW - 1), y = v => H - 3 - (v - lo) / (hi - lo) * (H - 6);
+  let d = "", pen = false;
+  pts.forEach(p => { if (p.v == null) { pen = false; return; } d += `${pen ? "L" : "M"}${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`; pen = true; });
+  const cur = pts[state.w - W0];
+  const dots = pts.filter(p => p.v != null && (pts[p.i - 1]?.v == null) && (pts[p.i + 1]?.v == null))
+    .map(p => `<circle cx="${x(p.i)}" cy="${y(p.v)}" r="2" fill="var(--fg-2)"/>`).join("");
+  return `<svg class="spark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+    <line x1="2" x2="${W - 2}" y1="${y(100)}" y2="${y(100)}" stroke="var(--line)" stroke-dasharray="3 3"/>
+    <path d="${d}" fill="none" stroke="var(--fg-2)" stroke-width="1.6" stroke-linejoin="round"/>${dots}
+    ${cur.v != null ? `<circle cx="${x(cur.i)}" cy="${y(cur.v)}" r="3.5" fill="var(--ink)" stroke="var(--surface)" stroke-width="1.5"/>` : `<line x1="${x(cur.i)}" x2="${x(cur.i)}" y1="4" y2="${H - 4}" stroke="var(--muted)" stroke-width="1"/>`}
+  </svg>`;
+}
+
+function renderMatrix(w, cw, basis) {
+  const head = `<thead><tr><th>Řetězec</th><th><i class="sw b" style="display:inline-block;margin-right:6px"></i>Bombay</th><th><i class="sw t" style="display:inline-block;margin-right:6px"></i>Tanqueray</th><th class="num">Index</th><th>12 týdnů indexu</th><th></th></tr></thead>`;
+  const rows = DEMO.map(c => {
+    const oB = obs(c, "B", w), oT = obs(c, "T", w), pB = obs(c, "B", cw), pT = obs(c, "T", cw);
+    const idx = index(c, w, basis), pidx = index(c, cw, basis);
+    const idxCell = idx == null
+      ? `<span class="na">${c.never ? "—" : "nelze porovnat"}</span>`
+      : `<span class="idx">${ibar(idx)}<b>${Math.round(idx)}</b></span>${deltaHtml(idx, pidx, { pts: true })}`;
+    const open = state.open === c.id;
+    return `<tr data-c="${c.id}" tabindex="0" aria-expanded="${open}" aria-label="${esc(c.name)}: otevřít detail">
+      <td class="cn">${esc(c.name)}<small>${esc(c.kind)}</small></td>
+      <td>${obsCell(oB, pB, basis)}</td>
+      <td>${obsCell(oT, pT, basis)}</td>
+      <td class="num">${idxCell}</td>
+      <td>${sparkline(c, basis)}</td>
+      <td>${ICON.chev}</td>
+    </tr>`;
+  }).join("");
+  const t = $("#matrix");
+  t.innerHTML = head + `<tbody>${rows}</tbody>`;
+  t.querySelectorAll("tbody tr").forEach(tr => {
+    const go = () => { state.open = state.open === tr.dataset.c ? null : tr.dataset.c; renderMatrix(state.w, cmpWeek(), state.basis); renderDetail(true); writeHash(); };
+    tr.addEventListener("click", go);
+    tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+}
+
+/* ---------- detail: line chart + table + events ---------- */
+function renderDetail(scroll) {
+  const slot = $("#detail-slot");
+  if (!state.open) { slot.innerHTML = ""; return; }
+  const c = byId[state.open], basis = state.basis;
+  const cw = cmpWeek();
+  const evs = events(state.w, cw).filter(e => e.c === c.id);
+  slot.innerHTML = `<section class="detail glass" id="detail" aria-label="Detail ${esc(c.name)}">
+    <div class="detail-head">
+      <div><h2>${esc(c.name)}</h2><div class="sub">${c.never ? "V žádném měření jsme ani jednu značku nenašli." : `Vývoj ${basis === "buy" ? "ceny k nákupu" : "běžné ceny"} za 12 týdnů · vybraný ${wk(state.w).label.toLowerCase()}`}</div></div>
+      <button class="icon-btn" type="button" id="detail-close" aria-label="Zavřít detail">${ICON.close}</button>
+    </div>
+    <div class="detail-grid">
+      <div class="chart-box" id="chart-box">
+        <div class="chart-legend">
+          <span><i class="sw b"></i>Bombay Sapphire</span><span><i class="sw t"></i>Tanqueray</span>
+          <span><i class="mk"></i>běžná cena</span><span><i class="mk f"></i>akce</span>
+        </div>
+        <div id="chart"></div>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:8px">Změny proti ${state.cmp === 1 ? "minulému týdnu" : "týdnu " + cw}</h3>
+        ${evs.length ? `<ul class="events">${evs.map(evHtml).join("")}</ul>` : `<div class="empty">Beze změny.</div>`}
+      </div>
+    </div>
+    <details class="wtable"><summary>Tabulka po týdnech</summary><div class="table-wrap">${weekTable(c, basis)}</div></details>
+  </section>`;
+  $("#detail-close").addEventListener("click", () => { state.open = null; renderDemo(); });
+  drawChart(c, basis);
+  if (scroll) $("#detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function weekTable(c, basis) {
+  const cell = o => o.state === "ok" ? (val(o, basis) == null ? "–" : kc(val(o, basis)) + (basis === "buy" && o.promo ? " · akce" : "")) : ({ failed: "nenačteno", notfound: "nenabízí", nopromo: "není v akci" }[o.state]);
+  return `<table><thead><tr><th>Týden</th><th>Bombay</th><th>Tanqueray</th><th>Index</th></tr></thead><tbody>${WEEKS.map(x => {
+    const i = index(c, x.n, basis);
+    return `<tr class="${x.n === state.w ? "sel" : ""}"><td>${x.n} · ${x.short}</td><td>${cell(obs(c, "B", x.n))}</td><td>${cell(obs(c, "T", x.n))}</td><td>${i == null ? "–" : Math.round(i)}</td></tr>`;
+  }).join("")}</tbody></table>`;
+}
+
+function drawChart(c, basis) {
+  const box = $("#chart"); if (!box) return;
+  const W = Math.max(300, box.clientWidth), H = 260, m = { t: 14, r: 92, b: 30, l: 50 };
+  const series = [
+    { k: "B", name: "Bombay", col: "var(--bombay)" },
+    { k: "T", name: "Tanqueray", col: "var(--tanq)" }
+  ].map(s => ({ ...s, pts: WEEKS.map((x, i) => { const o = obs(c, s.k, x.n); return { i, w: x.n, o, v: val(o, basis) }; }) }));
+  const all = series.flatMap(s => s.pts.map(p => p.v)).filter(v => v != null);
+  if (!all.length) { box.innerHTML = `<div class="empty">Žádná cena k zobrazení: ${c.never ? "řetězec značky nenabízí" : "v tomto režimu nejsou data"}.</div>`; return; }
+  let lo = Math.min(...all), hi = Math.max(...all);
+  const step = 50; lo = Math.floor((lo - 20) / step) * step; hi = Math.ceil((hi + 20) / step) * step;
+  const x = i => m.l + i * (W - m.l - m.r) / (NW - 1), y = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  let g = "";
+  for (let v = lo; v <= hi; v += step) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
+  WEEKS.forEach((wk, i) => { if (NW <= 8 || i % (W < 520 ? 3 : 2) === (NW - 1) % (W < 520 ? 3 : 2)) g += `<text x="${x(i)}" y="${H - 9}" text-anchor="middle" font-size="11" fill="var(--muted)">T${wk.n}</text>`; });
+  // selected + comparison week bands
+  const si = state.w - W0, ci = cmpWeek() - W0, bw = (W - m.l - m.r) / (NW - 1);
+  g = `<rect x="${x(si) - bw / 2}" y="${m.t}" width="${bw}" height="${H - m.t - m.b}" fill="var(--chip)" rx="6"/>` +
+      (ci !== si ? `<line x1="${x(ci)}" x2="${x(ci)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--muted)" stroke-dasharray="3 4"/><text x="${x(ci)}" y="${m.t + 10}" text-anchor="middle" font-size="10.5" fill="var(--muted)">srovnání</text>` : "") + g;
+  // gaps (failed / no price) markers on the x axis
+  WEEKS.forEach((wk, i) => {
+    const f = c.failed && c.failed.includes(wk.n);
+    if (f) g += `<text x="${x(i)}" y="${H - m.b - 6}" text-anchor="middle" font-size="10" fill="var(--miss)">nenačteno</text>`;
+  });
+  let lines = "", marks = "";
+  series.forEach(s => {
+    let d = "", pen = false;
+    s.pts.forEach(p => { if (p.v == null) { pen = false; return; } d += `${pen ? "L" : "M"}${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`; pen = true; });
+    lines += `<path d="${d}" fill="none" stroke="${s.col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s.pts.forEach(p => {
+      if (p.v == null) return;
+      const promo = basis === "buy" && p.o.promo;
+      marks += `<circle cx="${x(p.i)}" cy="${y(p.v)}" r="${promo ? 5 : 4}" fill="${promo ? s.col : "var(--surface)"}" stroke="${promo ? "var(--surface)" : s.col}" stroke-width="2"/>`;
+    });
+  });
+  // direct labels at last known value, de-collided
+  const ends = series.map(s => { const last = [...s.pts].reverse().find(p => p.v != null); return last ? { s, p: last, y: y(last.v) } : null; }).filter(Boolean);
+  if (ends.length === 2 && Math.abs(ends[0].y - ends[1].y) < 30) {
+    const mid = (ends[0].y + ends[1].y) / 2, up = ends[0].y <= ends[1].y ? 0 : 1;
+    ends[up].y = mid - 15; ends[1 - up].y = mid + 15;
+  }
+  const labels = ends.map(e => `<text x="${W - m.r + 10}" y="${e.y - 2}" font-size="12" font-weight="700" fill="var(--fg)">${e.s.name}</text><text x="${W - m.r + 10}" y="${e.y + 12}" font-size="11.5" fill="var(--fg-2)">${kc(e.p.v)}</text>`).join("");
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vývoj cen ${esc(c.name)} za 12 týdnů; detailní hodnoty jsou v tabulce pod grafem">
+    ${g}<line id="xh" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="var(--fg-2)" stroke-width="1" visibility="hidden"/>
+    ${lines}${marks}${labels}
+    <rect id="hit" x="${m.l - bw / 2}" y="0" width="${W - m.l - m.r + bw}" height="${H}" fill="transparent" style="cursor:pointer"/>
+  </svg>`;
+  const svg = box.querySelector("svg"), tip = $("#tip"), xh = svg.querySelector("#xh"), hit = svg.querySelector("#hit");
+  const nearest = ev => { const r = svg.getBoundingClientRect(); const px = ev.clientX - r.left; return Math.max(0, Math.min(NW - 1, Math.round((px - m.l) / bw))); };
+  hit.addEventListener("mousemove", ev => {
+    const i = nearest(ev), wkx = WEEKS[i];
+    xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
+    const row = s => { const p = s.pts[i]; const txt = p.v != null ? kc(p.v) + (basis === "buy" && p.o.promo ? ` · ${p.o.promo}` : "") : ({ failed: "nenačteno", notfound: "nenabízí", nopromo: "není v akci", ok: "–" }[p.o.state]); return `<div class="tr"><span><i class="sw ${s.k === "B" ? "b" : "t"}"></i>${s.name}</span><b>${esc(txt)}</b></div>`; };
+    const idx = index(c, wkx.n, basis);
+    tip.innerHTML = `<div class="tt">${wkx.label} · ${wkx.range}</div>${series.map(row).join("")}<div class="foot">${idx == null ? "Index nelze spočítat" : `Index ${Math.round(idx)} · ${verdictText(idx)}`}</div><div class="foot" style="border:0;padding-top:0;margin-top:2px;font-size:12px">Kliknutím vyberete tento týden</div>`;
+    tip.hidden = false;
+    const br = $("#chart-box").getBoundingClientRect(), sr = svg.getBoundingClientRect();
+    let left = sr.left - br.left + x(i) + 14; if (left + 200 > br.width) left = sr.left - br.left + x(i) - 214;
+    tip.style.left = Math.max(0, left) + "px"; tip.style.top = (sr.top - br.top + 30) + "px";
+  });
+  hit.addEventListener("mouseleave", () => { tip.hidden = true; xh.setAttribute("visibility", "hidden"); });
+  hit.addEventListener("click", ev => { state.w = WEEKS[nearest(ev)].n; renderDemo(); });
+}
+
+/* ---------- heatmap ---------- */
+function heatColor(idx) {
+  const d = idx - 100, a = Math.abs(d);
+  if (a < 2) return ["var(--d-mid)", "var(--fg)"];
+  const step = a < 6 ? 1 : a < 12 ? 2 : 3;
+  const bg = `var(--d-${d < 0 ? "b" : "r"}${step})`;
+  return [bg, step === 3 ? "var(--d-fg-deep)" : "var(--fg)"];
+}
+function renderHeat(basis) {
+  const head = `<thead><tr><th></th>${WEEKS.map(x => `<th class="${x.n === state.w ? "cur" : ""}">T${x.n}<br><span style="font-weight:500">${x.short}</span></th>`).join("")}</tr></thead>`;
+  const body = DEMO.map(c => `<tr><th class="rowh" scope="row">${esc(c.name)}</th>${WEEKS.map(x => {
+    const idx = index(c, x.n, basis), oB = obs(c, "B", x.n), oT = obs(c, "T", x.n);
+    const promo = (oB.promo || oT.promo) && basis === "buy";
+    const sel = x.n === state.w && c.id === state.open ? " sel" : "";
+    const why = c.failed && c.failed.includes(x.n) ? "nenačteno" : c.never ? "nenabízí" : "chybí cena";
+    const aria = idx == null ? `${c.name}, týden ${x.n}: nelze porovnat (${why})` : `${c.name}, týden ${x.n}: index ${Math.round(idx)}, ${verdictText(idx)}${promo ? ", akce" : ""}`;
+    if (idx == null) return `<td><button class="hc gap${sel}" type="button" data-c="${c.id}" data-w="${x.n}" aria-label="${esc(aria)}" title="${esc(aria)}">${c.failed && c.failed.includes(x.n) ? "!" : "–"}${promo ? '<i class="pm"></i>' : ""}</button></td>`;
+    const [bg, fg] = heatColor(idx);
+    return `<td><button class="hc${sel}" type="button" style="background:${bg};color:${fg}" data-c="${c.id}" data-w="${x.n}" aria-label="${esc(aria)}" title="${esc(aria)}">${Math.round(idx)}${promo ? '<i class="pm"></i>' : ""}</button></td>`;
+  }).join("")}</tr>`).join("");
+  const t = $("#heat");
+  t.innerHTML = head + `<tbody>${body}</tbody>`;
+  t.querySelectorAll(".hc").forEach(b => b.addEventListener("click", () => {
+    state.w = +b.dataset.w; state.open = b.dataset.c; renderDemo();
+    $("#detail").scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+}
+
+/* ---------- change feed (same rules as Nápojový radar) ---------- */
+function events(w, cw) {
+  const out = [], PN = { B: "Bombay", T: "Tanqueray" };
+  DEMO.forEach(c => {
+    if (c.never) return;
+    ["B", "T"].forEach(p => {
+      const a = obs(c, p, w), b = obs(c, p, cw);
+      if (a.state === "failed") { out.push({ c: c.id, type: "miss", t: `${c.name}: měření se nenačetlo`, s: `Nenačteno ≠ vyřazeno. ${PN[p]} nelze tento týden ověřit.` }); return; }
+      if (b.state === "failed") return;
+      if (a.promo && !b.promo) out.push({ c: c.id, type: "promo", t: `${c.name}: ${PN[p]} v akci za ${kc(a.price)}`, s: `${a.promo}${a.reg ? ` · běžně ${kc(a.reg)} (−${Math.round((1 - a.price / a.reg) * 100)} %)` : ""}` });
+      else if (!a.promo && b.promo) out.push({ c: c.id, type: "info", t: `${c.name}: ${PN[p]} – akce skončila`, s: a.state === "ok" ? `zpět na ${kc(a.price)}` : "mimo akci řetězec cenu nezveřejňuje" });
+      else if (a.state === "ok" && b.state === "ok" && !a.promo && !b.promo && a.reg && b.reg) {
+        const d = (a.reg - b.reg) / b.reg * 100;
+        if (Math.abs(d) >= 3) out.push({ c: c.id, type: d > 0 ? "up" : "dn", t: `${c.name}: ${PN[p]} ${d > 0 ? "zdražil" : "zlevnil"} o ${Math.abs(Math.round(d))} %`, s: `běžná cena ${kc(b.reg)} → ${kc(a.reg)}` });
+      }
+    });
+    const i1 = index(c, w, "buy"), i0 = index(c, cw, "buy");
+    if (i1 != null && i0 != null && Math.abs(i1 - i0) >= 5) out.push({ c: c.id, type: i1 < i0 ? "dn" : "up", t: `${c.name}: index ${Math.round(i0)} → ${Math.round(i1)}`, s: i1 < i0 ? "Bombay relativně zlevnil proti Tanqueray" : "Bombay relativně zdražil proti Tanqueray" });
+    if (i1 != null && i0 == null && obs(c, "B", cw).state !== "failed" && obs(c, "T", cw).state !== "failed") out.push({ c: c.id, type: "info", t: `${c.name}: nově srovnatelné, index ${Math.round(i1)}`, s: "obě značky mají tento týden cenu" });
+  });
+  const order = { promo: 0, up: 1, dn: 2, miss: 3, info: 4 };
+  return out.sort((a, b) => order[a.type] - order[b.type]);
+}
+function evHtml(e) {
+  const ic = { promo: ICON.sale, up: ICON.up, dn: ICON.dn, info: ICON.none, miss: ICON.warn }[e.type];
+  return `<li class="ev click" data-c="${e.c}" tabindex="0"><span class="ic ${e.type}">${ic}</span><div>${esc(e.t)}<small>${esc(e.s)}</small></div></li>`;
+}
+function renderEvents(w, cw) {
+  const evs = events(w, cw);
+  $("#ev-sub").textContent = `Týden ${w} proti týdnu ${cw}. Hlásí se začátek a konec akce, změna běžné ceny o 3 % a víc, posun indexu o 5 bodů a výpadek měření. Kliknutím otevřete řetězec.`;
+  const ul = $("#events");
+  ul.innerHTML = evs.length ? evs.map(evHtml).join("") : `<li class="empty">Žádné změny.</li>`;
+  ul.querySelectorAll(".ev").forEach(li => {
+    const go = () => { state.open = li.dataset.c; renderDemo(); $("#detail").scrollIntoView({ behavior: "smooth", block: "start" }); };
+    li.addEventListener("click", go);
+    li.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  });
+}
+
+/* ---------- boot ---------- */
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (state.view === "demo" && state.open) drawChart(byId[state.open], state.basis); }, 150); });
+readHash();
+renderNow();
+setView(state.view);
+})();
+</script>
+</body>
+</html>
