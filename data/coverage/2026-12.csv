@@ -1,0 +1,18 @@
+date,scraped_at,platform,store,scope,status,checked,failed,products,note,area,login,method
+2026-12-07,2026-12-07T17:01:34+00:00,rohlik,,bannery,ok,1,0,,,"Praha 2, náměstí Míru",anonymní,API e-shopu
+2026-12-07,2026-12-07T17:01:34+00:00,rohlik,,ceny,ok,78,0,260,934 nápojů v 78 kategoriích,"Praha 2, náměstí Míru",anonymní,API e-shopu
+2026-12-07,2026-12-07T17:01:34+00:00,rohlik,,vyhledavani,ok,6,0,,,"Praha 2, náměstí Míru",anonymní,API e-shopu
+2026-12-07,2026-12-07T17:01:34+00:00,kosik,,bannery,ok,1,0,,,"Praha 2, náměstí Míru",anonymní,API e-shopu
+2026-12-07,2026-12-07T17:01:34+00:00,kosik,,ceny,ok,64,0,345,1694 nápojů v 64 kategoriích,"Praha 2, náměstí Míru",anonymní,API e-shopu
+2026-12-07,2026-12-07T17:01:34+00:00,kosik,,vyhledavani,ok,6,0,,Košík sponzorované výsledky ve vyhledávání neoznačuje,"Praha 2, náměstí Míru",anonymní,API e-shopu
+2026-12-07,2026-12-07T17:01:34+00:00,wolt,,bannery,ok,1,0,,,"Praha 2, náměstí Míru",anonymní,API e-shopu
+2026-12-07,2026-12-07T17:01:34+00:00,wolt,Tesco Národní,ceny,ok,10,0,283,736 nápojů v 10 kategoriích,"Praha 2, náměstí Míru",anonymní,API e-shopu
+2026-12-07,2026-12-07T17:01:34+00:00,wolt,Albert Vinohradská,ceny,ok,5,0,166,436 nápojů v 5 kategoriích,"Praha 2, náměstí Míru",anonymní,API e-shopu
+2026-12-07,2026-12-07T17:01:34+00:00,wolt,PENNY Vyšehrad,ceny,ok,5,0,46,114 nápojů v 5 kategoriích,"Praha 2, náměstí Míru",anonymní,API e-shopu
+2026-12-07,2026-12-07T17:01:34+00:00,wolt,Žabka Římská,ceny,ok,5,0,167,238 nápojů v 5 kategoriích,"Praha 2, náměstí Míru",anonymní,API e-shopu
+2026-12-07,2026-12-07T17:01:34+00:00,wolt,Tesco Národní,vyhledavani,ok,6,0,,,"Praha 2, náměstí Míru",anonymní,API e-shopu
+2026-12-07,2026-12-07T17:01:34+00:00,wolt,Albert Vinohradská,vyhledavani,ok,6,0,,,"Praha 2, náměstí Míru",anonymní,API e-shopu
+2026-12-07,2026-12-07T17:01:34+00:00,wolt,PENNY Vyšehrad,vyhledavani,ok,6,0,,,"Praha 2, náměstí Míru",anonymní,API e-shopu
+2026-12-07,2026-12-07T17:01:34+00:00,wolt,Žabka Římská,vyhledavani,ok,6,0,,,"Praha 2, náměstí Míru",anonymní,API e-shopu
+2026-12-07,2026-12-07T17:01:34+00:00,bolt,Tesco Národní,ceny,ok,45,0,324,vyhledáno 45 značek,"Praha 2, náměstí Míru",anonymní,API e-shopu
+2026-12-07,2026-12-07T17:01:34+00:00,bolt,Žabka Legerova,ceny,ok,45,0,263,vyhledáno 45 značek,"Praha 2, náměstí Míru",anonymní,API e-shopu
